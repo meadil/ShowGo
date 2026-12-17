@@ -1,0 +1,185 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Disc3 } from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import EventCard from '@/components/EventCard';
+import EventDetailsModal from '@/components/EventDetailsModal';
+import Footer from '@/components/Footer';
+import { supabase } from '@/lib/supabase';
+import type { ShowEvent } from '@/types';
+
+const FILTERS = ['All', 'Electronic', 'Indie', 'Hip-Hop', 'Rock', 'Jazz', 'Live DJ'];
+
+export default function App() {
+  const [events, setEvents] = useState<ShowEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [toast, setToast] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<ShowEvent | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      if (cancelled) return;
+      if (error) {
+        setLoadError('We couldn\'t load events right now. Please try again later.');
+        setLoading(false);
+        return;
+      }
+      setEvents(data ?? []);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filtered = useMemo(
+    () =>
+      activeCategory === 'All'
+        ? events
+        : events.filter((ev) => ev.category === activeCategory),
+    [events, activeCategory]
+  );
+
+  return (
+    <div className="antialiased selection:bg-purple-500/30 selection:text-purple-200">
+      {/* Background Ambient Glows */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute inset-0 bg-grid-pattern" />
+        <div className="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full bg-purple-600/15 blur-[130px]" />
+        <div className="absolute top-[45%] -left-[15%] w-[500px] h-[500px] rounded-full bg-violet-700/10 blur-[140px]" />
+        <div className="absolute bottom-[10%] -right-[10%] w-[500px] h-[500px] rounded-full bg-fuchsia-700/10 blur-[140px]" />
+      </div>
+
+      <Navbar />
+
+      <Hero />
+
+      {/* Event Listings */}
+      <main id="events" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-purple-400 mb-2">
+              Curated Lineup
+            </p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">
+              Upcoming Live Events
+            </h2>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>
+              Showing {filtered.length} event{filtered.length === 1 ? '' : 's'}
+            </span>
+          </div>
+        </div>
+
+        {/* Category Filter Bar */}
+        <div className="sticky top-[88px] z-30 py-3 -mx-4 px-4 sm:mx-0 sm:px-0 bg-obsidian/80 backdrop-blur-xl sm:bg-transparent sm:backdrop-blur-none mb-8">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {FILTERS.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  className={[
+                    'px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all border',
+                    active
+                      ? 'bg-purple-600 text-white shadow-neon-sm border-purple-400/50'
+                      : 'bg-white/[0.04] text-zinc-400 hover:text-white border-white/10 hover:border-purple-500/40',
+                  ].join(' ')}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Loading state */}
+        {loading && (
+          <div className="text-center py-20 glass-card rounded-3xl">
+            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3 animate-spin" />
+            <h3 className="font-display font-semibold text-lg text-white">Loading events...</h3>
+            <p className="text-sm text-zinc-400 mt-1">Fetching the latest lineup for you.</p>
+          </div>
+        )}
+
+        {/* Error state */}
+        {!loading && loadError && (
+          <div className="text-center py-20 glass-card rounded-3xl">
+            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3" />
+            <h3 className="font-display font-semibold text-lg text-white">Something went wrong</h3>
+            <p className="text-sm text-zinc-400 mt-1">{loadError}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-5 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!loading && !loadError && filtered.length === 0 && (
+          <div className="text-center py-20 glass-card rounded-3xl">
+            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3 animate-spin" />
+            <h3 className="font-display font-semibold text-lg text-white">
+              No events match your filter
+            </h3>
+            <p className="text-sm text-zinc-400 mt-1 mb-5">Try switching categories.</p>
+            <button
+              onClick={() => setActiveCategory('All')}
+              className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
+            >
+              Show All Events
+            </button>
+          </div>
+        )}
+
+        {/* Event cards — image on the left side */}
+        {!loading && !loadError && (
+          <div className="flex flex-col gap-5">
+            {filtered.map((event, index) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                index={index}
+                onAction={(ev) => setSelectedEvent(ev)}
+              />
+            ))}
+          </div>
+        )}
+      </main>
+
+      <Footer />
+
+      <EventDetailsModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+      />
+
+      {/* Toast notification */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#14141C] border border-purple-500/40 text-white text-sm shadow-neon-md backdrop-blur-xl">
+          <span className="w-2 h-2 rounded-full bg-neon-light pulse-dot" />
+          <span>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}

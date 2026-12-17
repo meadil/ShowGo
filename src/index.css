@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #070709;
+  color: #f4f4f5;
+  overflow-x: hidden;
+}
+
+/* Subtle Ambient Grid Overlay (Raycast / Superlist vibe) */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 50%, transparent 100%);
+}
+
+/* Glassmorphic Card Surface */
+.glass-card {
+  background: linear-gradient(145deg, rgba(20, 20, 28, 0.65) 0%, rgba(12, 12, 16, 0.8) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(168, 85, 247, 0.55);
+  box-shadow:
+    0 12px 40px -10px rgba(0, 0, 0, 0.7),
+    0 0 25px -5px rgba(168, 85, 247, 0.25);
+  transform: translateY(-2px);
+}
+
+/* Glass Navbar */
+.glass-nav {
+  background: rgba(7, 7, 9, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Neon Pulse Dot */
+@keyframes neonPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 8px 1px #a855f7, 0 0 16px 3px rgba(168, 85, 247, 0.6);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 4px 0px #a855f7, 0 0 8px 1px rgba(168, 85, 247, 0.3);
+    opacity: 0.75;
+  }
+}
+.pulse-dot {
+  animation: neonPulse 2.2s infinite ease-in-out;
+}
+
+/* Scroll Reveal Animation */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hide scrollbar on filter bar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gradient Text */
+.text-gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #e9d5ff 45%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Button Shimmer */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+}
+.btn-glow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-20deg);
+  transition: 0.6s;
+}
+.btn-glow:hover::after {
+  left: 140%;
+}
+
+/* Modal backdrop transition */
+.modal-backdrop {
+  background: rgba(5, 5, 8, 0.8);
+  backdrop-filter: blur(12px);
+}
