@@ -164,7 +164,7 @@ export default function EditEventModal({ event, onClose, onUpdated }: EditEventM
       aria-modal="true"
       aria-labelledby="edit-event-title"
     >
-      <section className="w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl border border-purple-500/25 shadow-neon-lg">
+      <section className="no-scrollbar w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl border border-purple-500/25 shadow-neon-lg">
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/[0.08] bg-[#101017]/95 px-5 py-5 backdrop-blur-xl sm:px-7">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-purple-500/25 bg-purple-500/10 px-3 py-1 text-xs font-mono uppercase tracking-wider text-purple-200">
