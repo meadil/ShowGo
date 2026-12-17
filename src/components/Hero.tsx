@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface Wave {
   amp: number;
@@ -116,7 +116,7 @@ export default function Hero({ onJoinNow }: HeroProps) {
           arena tours curated for the night owls. Real-time updates, zero friction.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex items-center justify-center">
           <button
             type="button"
             onClick={onJoinNow}
@@ -125,13 +125,6 @@ export default function Hero({ onJoinNow }: HeroProps) {
             <span>Join the movement</span>
             <ArrowRight className="w-4 h-4" />
           </button>
-          <a
-            href="#events"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl text-base font-medium text-zinc-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 backdrop-blur-md transition-all"
-          >
-            <Play className="w-4 h-4 text-purple-400 fill-purple-400" />
-            <span>Preview Weekend Vibe</span>
-          </a>
         </div>
 
         <div className="mt-14 pt-8 border-t border-white/[0.07] max-w-2xl mx-auto grid grid-cols-3 gap-4 text-center">

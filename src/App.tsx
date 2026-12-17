@@ -159,6 +159,15 @@ export default function App() {
     showToast(currentlyAttending ? 'RSVP cancelled' : 'You’re attending this event');
   };
 
+  const showEventsPage = () => {
+    setActivePage('events');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById('events')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
+
   useEffect(() => {
     if (!supabase) {
       setLoading(false);
@@ -216,7 +225,7 @@ export default function App() {
       <Navbar
         onCreateEvent={() => setCreateEventOpen(true)}
         onJoinNow={() => setJoinSignupOpen(true)}
-        onShowEvents={() => setActivePage('events')}
+        onShowEvents={showEventsPage}
         onShowProfile={() => setActivePage('profile')}
         activePage={activePage}
         userName={userName}
@@ -225,7 +234,7 @@ export default function App() {
 
       {!authUser && activePage === 'events' && <Hero onJoinNow={() => setJoinSignupOpen(true)} />}
 
-      {activePage === 'events' ? <main id="events" className={`relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 ${authUser ? 'pt-32' : ''}`}>
+      {activePage === 'events' ? <main id="events" className={`relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 scroll-mt-28 ${authUser ? 'pt-32' : ''}`}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">
