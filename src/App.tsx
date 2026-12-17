@@ -8,8 +8,6 @@ import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
 
-const FILTERS = ['All', 'Electronic', 'Indie', 'Hip-Hop', 'Rock', 'Jazz', 'Live DJ'];
-
 export default function App() {
   const [events, setEvents] = useState<ShowEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +35,7 @@ export default function App() {
         const { data, error } = await supabase
           .from('events')
           .select('*')
-          .order('sort_order', { ascending: true });
+          .order('date', { ascending: true });
         if (cancelled) return;
         if (error) {
           setLoadError('We couldn\'t load events right now. Please try again later.');
@@ -63,6 +61,10 @@ export default function App() {
         ? events
         : events.filter((ev) => ev.category === activeCategory),
     [events, activeCategory]
+  );
+  const filters = useMemo(
+    () => ['All', ...new Set(events.map((event) => event.category).filter(Boolean))],
+    [events]
   );
 
   return (
@@ -101,7 +103,7 @@ export default function App() {
         {/* Category Filter Bar */}
         <div className="sticky top-[88px] z-30 py-3 -mx-4 px-4 sm:mx-0 sm:px-0 bg-obsidian/80 backdrop-blur-xl sm:bg-transparent sm:backdrop-blur-none mb-8">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {FILTERS.map((category) => {
+            {filters.map((category) => {
               const active = activeCategory === category;
               return (
                 <button

@@ -1,13 +1,12 @@
 export interface ShowEvent {
   id: string;
-  name: string;
-  description: string;
+  title: string;
+  date: string;
+  time: string;
   location: string;
-  venue: string;
-  event_date: string;
-  event_time: string;
+  organizer: string;
+  description: string | null;
   category: string;
-  price: string;
-  image_url: string;
-  sort_order: number;
+  image: string | null;
+  created_at: string;
 }

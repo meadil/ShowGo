@@ -37,12 +37,14 @@ export default function EventCard({ event, index, onAction }: EventCardProps) {
     >
       {/* Event image — left side on desktop, top on mobile */}
       <div className="relative w-full md:w-[300px] lg:w-[340px] h-56 md:h-auto shrink-0 overflow-hidden bg-zinc-900">
-        <img
-          src={event.image_url}
-          alt={event.name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-        />
+        {event.image && (
+          <img
+            src={event.image}
+            alt={event.title}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-tr from-purple-950/60 via-purple-600/10 to-transparent mix-blend-multiply group-hover:opacity-75 transition-opacity" />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0F0F14]/80" />
 
@@ -58,16 +60,18 @@ export default function EventCard({ event, index, onAction }: EventCardProps) {
             </span>
             <span className="font-mono text-xs font-medium text-purple-200/90 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-purple-400" />
-              {event.event_date}
+              {new Date(`${event.date}T00:00:00`).toLocaleDateString(undefined, {
+                weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+              })}
             </span>
           </div>
 
           <h3 className="font-display font-bold text-xl sm:text-2xl text-white group-hover:text-purple-200 transition-colors leading-snug mb-2">
-            {event.name}
+            {event.title}
           </h3>
 
           <p className="text-sm text-zinc-400 leading-relaxed line-clamp-2">
-            {event.description}
+            {event.description || 'More event details coming soon.'}
           </p>
         </div>
 
@@ -76,13 +80,16 @@ export default function EventCard({ event, index, onAction }: EventCardProps) {
             <div className="flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-purple-400 shrink-0" />
               <span className="truncate">
-                <strong className="text-white font-medium">{event.venue}</strong>
-                <span className="text-zinc-500"> · {event.location}</span>
+                <strong className="text-white font-medium">{event.location}</strong>
               </span>
             </div>
             <div className="flex items-center gap-2 font-mono text-zinc-400">
               <Clock className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-              <span>{event.event_time}</span>
+              <span>{event.time.slice(0, 5)}</span>
+            </div>
+            <div className="flex items-center gap-2 sm:col-span-2">
+              <span className="text-purple-400 shrink-0">Hosted by</span>
+              <span className="truncate">{event.organizer}</span>
             </div>
           </div>
 

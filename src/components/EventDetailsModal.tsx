@@ -31,16 +31,18 @@ export default function EventDetailsModal({ event, onClose }: EventDetailsModalP
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={event.name}
+      aria-label={event.title}
     >
       <div className="w-full max-w-lg glass-card rounded-3xl overflow-hidden shadow-neon-lg border border-purple-500/30">
         {/* Hero image */}
         <div className="relative h-48 sm:h-56 bg-zinc-900">
-          <img
-            src={event.image_url}
-            alt={event.name}
-            className="w-full h-full object-cover"
-          />
+          {event.image && (
+            <img
+              src={event.image}
+              alt={event.title}
+              className="w-full h-full object-cover"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C10] via-transparent to-transparent" />
           <button
             onClick={onClose}
@@ -58,19 +60,21 @@ export default function EventDetailsModal({ event, onClose }: EventDetailsModalP
         {/* Details */}
         <div className="p-5 sm:p-7">
           <h3 className="font-display font-bold text-2xl text-white leading-snug mb-2">
-            {event.name}
+            {event.title}
           </h3>
-          <p className="text-sm text-zinc-400 leading-relaxed mb-5">{event.description}</p>
+          <p className="text-sm text-zinc-400 leading-relaxed mb-5">
+            {event.description || 'More event details coming soon.'}
+          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
             <div className="flex items-start gap-3 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10">
               <MapPin className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                  Venue
+                  Location
                 </p>
-                <p className="text-sm text-white font-medium">{event.venue}</p>
-                <p className="text-xs text-zinc-400">{event.location}</p>
+                <p className="text-sm text-white font-medium">{event.location}</p>
+                <p className="text-xs text-zinc-400">Organized by {event.organizer}</p>
               </div>
             </div>
             <div className="flex items-start gap-3 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10">
@@ -79,10 +83,14 @@ export default function EventDetailsModal({ event, onClose }: EventDetailsModalP
                 <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                   Date &amp; Time
                 </p>
-                <p className="text-sm text-white font-medium">{event.event_date}</p>
+                <p className="text-sm text-white font-medium">
+                  {new Date(`${event.date}T00:00:00`).toLocaleDateString(undefined, {
+                    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+                  })}
+                </p>
                 <p className="text-xs text-zinc-400 font-mono flex items-center gap-1.5">
                   <Clock className="w-3 h-3 text-purple-400" />
-                  {event.event_time}
+                  {event.time.slice(0, 5)}
                 </p>
               </div>
             </div>
