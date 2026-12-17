@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import EventCard from '@/components/EventCard';
 import EventDetailsModal from '@/components/EventDetailsModal';
+import CreateEventModal from '@/components/CreateEventModal';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
@@ -15,6 +16,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [toast, setToast] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<ShowEvent | null>(null);
+  const [createEventOpen, setCreateEventOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((message: string) => {
@@ -77,7 +79,7 @@ export default function App() {
         <div className="absolute bottom-[10%] -right-[10%] w-[500px] h-[500px] rounded-full bg-fuchsia-700/10 blur-[140px]" />
       </div>
 
-      <Navbar />
+      <Navbar onCreateEvent={() => setCreateEventOpen(true)} />
 
       <Hero />
 
@@ -203,6 +205,10 @@ export default function App() {
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
       />
+
+      {createEventOpen && (
+        <CreateEventModal onClose={() => setCreateEventOpen(false)} />
+      )}
 
       {/* Toast notification */}
       {toast && (

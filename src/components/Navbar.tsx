@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { Menu, X, AudioWaveform } from 'lucide-react';
+import { Menu, X, AudioWaveform, CalendarPlus } from 'lucide-react';
 
-export default function Navbar() {
+interface NavbarProps {
+  onCreateEvent: () => void;
+}
+
+export default function Navbar({ onCreateEvent }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -27,6 +31,13 @@ export default function Navbar() {
           >
             Discover
           </a>
+          <button
+            onClick={onCreateEvent}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm transition-all"
+          >
+            <CalendarPlus className="w-4 h-4" />
+            Create Event
+          </button>
           <button className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors">
             Sign In
           </button>
@@ -55,6 +66,16 @@ export default function Navbar() {
           >
             Discover
           </a>
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              onCreateEvent();
+            }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white bg-gradient-to-r from-purple-600 to-violet-600 font-semibold text-sm"
+          >
+            <CalendarPlus className="w-4 h-4" />
+            Create Event
+          </button>
           <div className="h-px bg-white/10 my-2" />
           <div className="grid grid-cols-2 gap-2">
             <button className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10">
