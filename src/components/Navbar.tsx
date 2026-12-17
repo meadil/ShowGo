@@ -4,11 +4,14 @@ import { Menu, X, AudioWaveform, CalendarPlus } from 'lucide-react';
 interface NavbarProps {
   onCreateEvent: () => void;
   onJoinNow: () => void;
+  onShowEvents: () => void;
+  onShowProfile: () => void;
+  activePage: 'events' | 'profile';
   userName: string | null;
   onSignOut: () => void;
 }
 
-export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }: NavbarProps) {
+export default function Navbar({ onCreateEvent, onJoinNow, onShowEvents, onShowProfile, activePage, userName, onSignOut }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isAuthenticated = Boolean(userName);
 
@@ -29,12 +32,9 @@ export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }
         </a>
 
         <div className="hidden md:flex items-center gap-3">
-          <a
-            href="#events"
-            className="px-3.5 py-2 rounded-lg text-sm font-medium text-white bg-white/5 hover:bg-white/10 transition-colors"
-          >
-            Discover
-          </a>
+          <button onClick={onShowEvents} className={`px-3.5 py-2 rounded-lg text-sm font-medium text-white transition-colors ${activePage === 'events' ? 'bg-white/10' : 'bg-white/5 hover:bg-white/10'}`}>
+            Events
+          </button>
           {isAuthenticated && (
             <button
               onClick={onCreateEvent}
@@ -44,27 +44,15 @@ export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }
               Create Event
             </button>
           )}
-          {isAuthenticated ? (
-            <>
-              <span className="max-w-32 truncate px-2 text-sm text-zinc-300" title={userName}>
-                {userName}
-              </span>
-              <button
-                onClick={onSignOut}
-                className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
-              >
-                Sign Out
-              </button>
-            </>
-          ) : (
-            null
+          {isAuthenticated && (
+            <button onClick={onShowProfile} className={`px-3 py-2 rounded-lg text-sm font-medium text-white ${activePage === 'profile' ? 'bg-white/10' : 'text-zinc-300 hover:text-white'}`}>Profile</button>
           )}
           {isAuthenticated ? (
             <button
               onClick={onSignOut}
               className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
             >
-              Log Out
+              Logout
             </button>
           ) : (
             <button
@@ -89,13 +77,10 @@ export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }
 
       {menuOpen && (
         <div className="md:hidden glass-nav max-w-6xl mx-auto mt-2 rounded-2xl p-4 flex flex-col gap-2 border border-white/10 shadow-2xl">
-          <a
-            href="#events"
-            onClick={() => setMenuOpen(false)}
-            className="px-4 py-2.5 rounded-xl text-white bg-white/10 font-medium text-sm"
-          >
-            Discover
-          </a>
+          <button onClick={() => { setMenuOpen(false); onShowEvents(); }} className="px-4 py-2.5 rounded-xl text-left text-white bg-white/10 font-medium text-sm">Events</button>
+          {isAuthenticated && (
+            <button onClick={() => { setMenuOpen(false); onShowProfile(); }} className="px-4 py-2.5 rounded-xl text-left text-white bg-white/10 font-medium text-sm">Profile</button>
+          )}
           {isAuthenticated && (
             <button
               onClick={() => {
@@ -118,7 +103,7 @@ export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }
                 }}
                 className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
               >
-                Log Out
+                Logout
               </button>
             ) : (
               <button

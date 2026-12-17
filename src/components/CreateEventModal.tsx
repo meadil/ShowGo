@@ -6,6 +6,7 @@ import type { ShowEvent } from '@/types';
 interface CreateEventModalProps {
   onClose: () => void;
   onCreated: (event: ShowEvent) => void;
+  userId: string;
 }
 
 const IMAGE_BUCKET = 'event-images';
@@ -21,7 +22,7 @@ const inputClassName =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-purple-400/60 focus:ring-2 focus:ring-purple-500/20';
 const labelClassName = 'mb-2 block text-sm font-medium text-zinc-200';
 
-export default function CreateEventModal({ onClose, onCreated }: CreateEventModalProps) {
+export default function CreateEventModal({ onClose, onCreated, userId }: CreateEventModalProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -112,6 +113,7 @@ export default function CreateEventModal({ onClose, onCreated }: CreateEventModa
           description: description || null,
           category,
           image: imageUrl,
+          created_by: userId,
         })
         .select()
         .single();

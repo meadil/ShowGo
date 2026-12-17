@@ -8,6 +8,7 @@ import CreateEventModal from '@/components/CreateEventModal';
 import EditEventModal from '@/components/EditEventModal';
 import JoinSignupModal from '@/components/JoinSignupModal';
 import SignInModal from '@/components/SignInModal';
+import ProfilePage from '@/components/ProfilePage';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
@@ -25,6 +26,11 @@ export default function App() {
   const [joinSignupOpen, setJoinSignupOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [activePage, setActivePage] = useState<'events' | 'profile'>('events');
+  const [attendingEvents, setAttendingEvents] = useState<ShowEvent[]>([]);
+  const [createdEvents, setCreatedEvents] = useState<ShowEvent[]>([]);
+  const [attendingIds, setAttendingIds] = useState<Set<string>>(new Set());
+  const [profileLoading, setProfileLoading] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((message: string) => {
@@ -38,11 +44,17 @@ export default function App() {
 
     let isMounted = true;
     void supabase.auth.getSession().then(({ data }) => {
-      if (isMounted) setAuthUser(data.session?.user ?? null);
+      if (isMounted) {
+        const user = data.session?.user ?? null;
+        setAuthUser(user);
+        if (user) setActivePage('profile');
+      }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAuthUser(session?.user ?? null);
+      const user = session?.user ?? null;
+      setAuthUser(user);
+      setActivePage(user ? 'profile' : 'events');
     });
 
     return () => {
@@ -50,6 +62,35 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!authUser || !supabase) {
+      setAttendingEvents([]);
+      setCreatedEvents([]);
+      setAttendingIds(new Set());
+      setProfileLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setProfileLoading(true);
+    void Promise.all([
+      supabase.from('events').select('*').eq('created_by', authUser.id).order('date'),
+      supabase.from('event_attendees').select('event_id,event:events(*)').eq('user_id', authUser.id),
+    ]).then(([createdResult, attendingResult]) => {
+      if (cancelled) return;
+      if (createdResult.error || attendingResult.error) {
+        showToast('Could not load your profile events. Check the Supabase policies.');
+      } else {
+        setCreatedEvents((createdResult.data ?? []) as ShowEvent[]);
+        const rows = (attendingResult.data ?? []) as Array<{ event_id: string; event: ShowEvent | null }>;
+        setAttendingEvents(rows.flatMap((row) => row.event ? [row.event] : []));
+        setAttendingIds(new Set(rows.map((row) => row.event_id)));
+      }
+      setProfileLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [authUser, showToast]);
 
   const signOut = async () => {
     if (!supabase) return;
@@ -86,11 +127,36 @@ export default function App() {
       if (!data) throw new Error('No event row was deleted. Check the database permissions.');
 
       setEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventToDelete.id));
+      setCreatedEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventToDelete.id));
+      setAttendingEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventToDelete.id));
       setSelectedEvent(null);
       showToast('Event deleted');
     } catch (error) {
       showToast(error instanceof Error ? `Could not delete event: ${error.message}` : 'Could not delete event.');
     }
+  };
+
+  const toggleAttendance = async (event: ShowEvent) => {
+    if (!authUser || !supabase) return;
+    const currentlyAttending = attendingIds.has(event.id);
+    const result = currentlyAttending
+      ? await supabase.from('event_attendees').delete().eq('event_id', event.id).eq('user_id', authUser.id)
+      : await supabase.from('event_attendees').insert({ event_id: event.id, user_id: authUser.id });
+    if (result.error) {
+      showToast(`Could not update RSVP: ${result.error.message}`);
+      return;
+    }
+
+    setAttendingIds((current) => {
+      const next = new Set(current);
+      if (currentlyAttending) next.delete(event.id);
+      else next.add(event.id);
+      return next;
+    });
+    setAttendingEvents((current) => currentlyAttending
+      ? current.filter((item) => item.id !== event.id)
+      : [...current, event].sort((a, b) => a.date.localeCompare(b.date)));
+    showToast(currentlyAttending ? 'RSVP cancelled' : 'You’re attending this event');
   };
 
   useEffect(() => {
@@ -150,21 +216,20 @@ export default function App() {
       <Navbar
         onCreateEvent={() => setCreateEventOpen(true)}
         onJoinNow={() => setJoinSignupOpen(true)}
+        onShowEvents={() => setActivePage('events')}
+        onShowProfile={() => setActivePage('profile')}
+        activePage={activePage}
         userName={userName}
         onSignOut={() => void signOut()}
       />
 
-      {!authUser && <Hero onJoinNow={() => setJoinSignupOpen(true)} />}
+      {!authUser && activePage === 'events' && <Hero onJoinNow={() => setJoinSignupOpen(true)} />}
 
-      {/* Event Listings */}
-      <main id="events" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28">
+      {activePage === 'events' ? <main id="events" className={`relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 ${authUser ? 'pt-32' : ''}`}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-purple-400 mb-2">
-              Curated Lineup
-            </p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">
-              Upcoming Live Events
+              {authUser ? 'Upcoming Events' : 'Upcoming Live Events'}
             </h2>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
@@ -270,14 +335,23 @@ export default function App() {
             ))}
           </div>
         )}
-      </main>
+      </main> : authUser ? <ProfilePage
+        user={authUser}
+        attendingEvents={attendingEvents}
+        createdEvents={createdEvents}
+        loading={profileLoading}
+        onEventSelect={setSelectedEvent}
+      /> : null}
 
       <Footer />
 
       <EventDetailsModal
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
-        canManageEvents={Boolean(authUser)}
+        canManageEvent={Boolean(authUser && selectedEvent?.created_by === authUser.id)}
+        canAttend={Boolean(authUser)}
+        isAttending={Boolean(selectedEvent && attendingIds.has(selectedEvent.id))}
+        onToggleAttendance={() => { if (selectedEvent) void toggleAttendance(selectedEvent); }}
         onEdit={(event) => {
           setSelectedEvent(null);
           setEditingEvent(event);
@@ -295,6 +369,8 @@ export default function App() {
                 .map((event) => event.id === updatedEvent.id ? updatedEvent : event)
                 .sort((a, b) => a.date.localeCompare(b.date))
             );
+            setCreatedEvents((currentEvents) => currentEvents.map((event) => event.id === updatedEvent.id ? updatedEvent : event));
+            setAttendingEvents((currentEvents) => currentEvents.map((event) => event.id === updatedEvent.id ? updatedEvent : event));
             setActiveCategory('All');
             setEditingEvent(null);
             showToast('Event updated');
@@ -304,12 +380,14 @@ export default function App() {
 
       {createEventOpen && (
         <CreateEventModal
+          userId={authUser!.id}
           onClose={() => setCreateEventOpen(false)}
           onCreated={(event) => {
             setActiveCategory('All');
             setEvents((currentEvents) =>
               [...currentEvents, event].sort((a, b) => a.date.localeCompare(b.date))
             );
+            setCreatedEvents((currentEvents) => [...currentEvents, event].sort((a, b) => a.date.localeCompare(b.date)));
             setCreateEventOpen(false);
             showToast('Event created successfully');
           }}

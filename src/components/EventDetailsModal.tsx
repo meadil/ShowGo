@@ -7,10 +7,13 @@ interface EventDetailsModalProps {
   onClose: () => void;
   onEdit: (event: ShowEvent) => void;
   onDelete: () => Promise<void>;
-  canManageEvents: boolean;
+  canManageEvent: boolean;
+  canAttend: boolean;
+  isAttending: boolean;
+  onToggleAttendance: () => void;
 }
 
-export default function EventDetailsModal({ event, onClose, onEdit, onDelete, canManageEvents }: EventDetailsModalProps) {
+export default function EventDetailsModal({ event, onClose, onEdit, onDelete, canManageEvent, canAttend, isAttending, onToggleAttendance }: EventDetailsModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -111,7 +114,13 @@ export default function EventDetailsModal({ event, onClose, onEdit, onDelete, ca
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {canManageEvents && (
+            <div className="flex items-center gap-2">
+            {canAttend && (
+              <button type="button" onClick={onToggleAttendance} className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-purple-500/15 px-4 py-2.5 text-sm font-semibold text-purple-100 transition hover:bg-purple-500/25">
+                {isAttending ? 'Cancel RSVP' : 'Attend'}
+              </button>
+            )}
+            {canManageEvent && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -133,6 +142,7 @@ export default function EventDetailsModal({ event, onClose, onEdit, onDelete, ca
                 </button>
               </div>
             )}
+            </div>
             <button
               onClick={onClose}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.1] hover:text-white"
