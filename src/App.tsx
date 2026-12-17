@@ -7,6 +7,7 @@ import EventDetailsModal from '@/components/EventDetailsModal';
 import CreateEventModal from '@/components/CreateEventModal';
 import EditEventModal from '@/components/EditEventModal';
 import JoinSignupModal from '@/components/JoinSignupModal';
+import SignInModal from '@/components/SignInModal';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
@@ -21,6 +22,7 @@ export default function App() {
   const [editingEvent, setEditingEvent] = useState<ShowEvent | null>(null);
   const [createEventOpen, setCreateEventOpen] = useState(false);
   const [joinSignupOpen, setJoinSignupOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((message: string) => {
@@ -114,6 +116,7 @@ export default function App() {
       <Navbar
         onCreateEvent={() => setCreateEventOpen(true)}
         onJoinNow={() => setJoinSignupOpen(true)}
+        onSignIn={() => setSignInOpen(true)}
       />
 
       <Hero onJoinNow={() => setJoinSignupOpen(true)} />
@@ -280,6 +283,8 @@ export default function App() {
       {joinSignupOpen && (
         <JoinSignupModal onClose={() => setJoinSignupOpen(false)} />
       )}
+
+      {signInOpen && <SignInModal onClose={() => setSignInOpen(false)} />}
 
       {/* Toast notification */}
       {toast && (

@@ -4,9 +4,10 @@ import { Menu, X, AudioWaveform, CalendarPlus } from 'lucide-react';
 interface NavbarProps {
   onCreateEvent: () => void;
   onJoinNow: () => void;
+  onSignIn: () => void;
 }
 
-export default function Navbar({ onCreateEvent, onJoinNow }: NavbarProps) {
+export default function Navbar({ onCreateEvent, onJoinNow, onSignIn }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -39,7 +40,10 @@ export default function Navbar({ onCreateEvent, onJoinNow }: NavbarProps) {
             <CalendarPlus className="w-4 h-4" />
             Create Event
           </button>
-          <button className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors">
+          <button
+            onClick={onSignIn}
+            className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
+          >
             Sign In
           </button>
           <button
@@ -82,7 +86,13 @@ export default function Navbar({ onCreateEvent, onJoinNow }: NavbarProps) {
           </button>
           <div className="h-px bg-white/10 my-2" />
           <div className="grid grid-cols-2 gap-2">
-            <button className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10">
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                onSignIn();
+              }}
+              className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
+            >
               Sign In
             </button>
             <button
