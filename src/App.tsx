@@ -361,6 +361,10 @@ export default function App() {
         canAttend={Boolean(authUser)}
         isAttending={Boolean(selectedEvent && attendingIds.has(selectedEvent.id))}
         onToggleAttendance={() => { if (selectedEvent) void toggleAttendance(selectedEvent); }}
+        onJoinToAttend={() => {
+          setSelectedEvent(null);
+          setJoinSignupOpen(true);
+        }}
         onEdit={(event) => {
           setSelectedEvent(null);
           setEditingEvent(event);

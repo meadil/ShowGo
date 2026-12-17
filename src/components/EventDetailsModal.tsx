@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, MapPin, Music2, Pencil, Trash2, X } from 'lucide-react';
+import { Calendar, Clock, MapPin, Music2, Pencil, Trash2, UsersRound, X } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
 
 interface EventDetailsModalProps {
@@ -11,10 +12,34 @@ interface EventDetailsModalProps {
   canAttend: boolean;
   isAttending: boolean;
   onToggleAttendance: () => void;
+  onJoinToAttend: () => void;
 }
 
-export default function EventDetailsModal({ event, onClose, onEdit, onDelete, canManageEvent, canAttend, isAttending, onToggleAttendance }: EventDetailsModalProps) {
+export default function EventDetailsModal({ event, onClose, onEdit, onDelete, canManageEvent, canAttend, isAttending, onToggleAttendance, onJoinToAttend }: EventDetailsModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [attendeeCount, setAttendeeCount] = useState<number | null>(null);
+  const [isLoadingAttendeeCount, setIsLoadingAttendeeCount] = useState(false);
+
+  useEffect(() => {
+    if (!event || !supabase) {
+      setAttendeeCount(null);
+      setIsLoadingAttendeeCount(false);
+      return;
+    }
+
+    let isCurrentRequest = true;
+    setAttendeeCount(null);
+    setIsLoadingAttendeeCount(true);
+    void supabase.rpc('get_event_attendee_count', { p_event_id: event.id }).then(({ data, error }) => {
+      if (!isCurrentRequest) return;
+      setAttendeeCount(error ? null : Number(data ?? 0));
+      setIsLoadingAttendeeCount(false);
+    });
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [event?.id, isAttending]);
 
   useEffect(() => {
     if (!event) return;
@@ -82,6 +107,12 @@ export default function EventDetailsModal({ event, onClose, onEdit, onDelete, ca
           <p className="text-sm text-zinc-400 leading-relaxed mb-5">
             {event.description || 'More event details coming soon.'}
           </p>
+          <p className="mb-5 inline-flex items-center gap-2 text-xs font-medium text-zinc-400" aria-live="polite">
+            <UsersRound className="h-3.5 w-3.5 text-purple-300" />
+            {attendeeCount === null
+              ? isLoadingAttendeeCount ? 'Loading attendee count…' : 'Attendee count unavailable'
+              : `${attendeeCount} ${attendeeCount === 1 ? 'attendee' : 'attendees'}`}
+          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
             <div className="flex items-start gap-3 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10">
@@ -118,6 +149,11 @@ export default function EventDetailsModal({ event, onClose, onEdit, onDelete, ca
             {canAttend && (
               <button type="button" onClick={onToggleAttendance} className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-purple-500/15 px-4 py-2.5 text-sm font-semibold text-purple-100 transition hover:bg-purple-500/25">
                 {isAttending ? 'Cancel RSVP' : 'Attend'}
+              </button>
+            )}
+            {!canAttend && (
+              <button type="button" onClick={onJoinToAttend} className="inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-200 transition hover:border-sky-300/50 hover:bg-sky-500/25">
+                Join to attend
               </button>
             )}
             {canManageEvent && (
