@@ -150,12 +150,11 @@ export default function App() {
       <Navbar
         onCreateEvent={() => setCreateEventOpen(true)}
         onJoinNow={() => setJoinSignupOpen(true)}
-        onSignIn={() => setSignInOpen(true)}
         userName={userName}
         onSignOut={() => void signOut()}
       />
 
-      <Hero onJoinNow={() => setJoinSignupOpen(true)} />
+      {!authUser && <Hero onJoinNow={() => setJoinSignupOpen(true)} />}
 
       {/* Event Listings */}
       <main id="events" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28">
@@ -278,6 +277,7 @@ export default function App() {
       <EventDetailsModal
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
+        canManageEvents={Boolean(authUser)}
         onEdit={(event) => {
           setSelectedEvent(null);
           setEditingEvent(event);

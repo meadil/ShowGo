@@ -4,13 +4,13 @@ import { Menu, X, AudioWaveform, CalendarPlus } from 'lucide-react';
 interface NavbarProps {
   onCreateEvent: () => void;
   onJoinNow: () => void;
-  onSignIn: () => void;
   userName: string | null;
   onSignOut: () => void;
 }
 
-export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, onSignOut }: NavbarProps) {
+export default function Navbar({ onCreateEvent, onJoinNow, userName, onSignOut }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isAuthenticated = Boolean(userName);
 
   return (
     <header className="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 lg:px-8">
@@ -35,14 +35,16 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, o
           >
             Discover
           </a>
-          <button
-            onClick={onCreateEvent}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm transition-all"
-          >
-            <CalendarPlus className="w-4 h-4" />
-            Create Event
-          </button>
-          {userName ? (
+          {isAuthenticated && (
+            <button
+              onClick={onCreateEvent}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm transition-all"
+            >
+              <CalendarPlus className="w-4 h-4" />
+              Create Event
+            </button>
+          )}
+          {isAuthenticated ? (
             <>
               <span className="max-w-32 truncate px-2 text-sm text-zinc-300" title={userName}>
                 {userName}
@@ -55,19 +57,23 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, o
               </button>
             </>
           ) : (
+            null
+          )}
+          {isAuthenticated ? (
             <button
-              onClick={onSignIn}
-              className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
+              onClick={onSignOut}
+              className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
             >
-              Sign In
+              Log Out
+            </button>
+          ) : (
+            <button
+              onClick={onJoinNow}
+              className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
+            >
+              Join Now
             </button>
           )}
-          <button
-            onClick={onJoinNow}
-            className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
-          >
-            Join Now
-          </button>
         </div>
 
         <div className="flex md:hidden items-center">
@@ -90,19 +96,21 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, o
           >
             Discover
           </a>
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              onCreateEvent();
-            }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white bg-gradient-to-r from-purple-600 to-violet-600 font-semibold text-sm"
-          >
-            <CalendarPlus className="w-4 h-4" />
-            Create Event
-          </button>
+          {isAuthenticated && (
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                onCreateEvent();
+              }}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white bg-gradient-to-r from-purple-600 to-violet-600 font-semibold text-sm"
+            >
+              <CalendarPlus className="w-4 h-4" />
+              Create Event
+            </button>
+          )}
           <div className="h-px bg-white/10 my-2" />
-          <div className="grid grid-cols-2 gap-2">
-            {userName ? (
+          <div className="grid grid-cols-1 gap-2">
+            {isAuthenticated ? (
               <button
                 onClick={() => {
                   setMenuOpen(false);
@@ -110,28 +118,19 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, o
                 }}
                 className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
               >
-                Sign Out
+                Log Out
               </button>
             ) : (
               <button
                 onClick={() => {
                   setMenuOpen(false);
-                  onSignIn();
+                  onJoinNow();
                 }}
-                className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
+                className="py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600"
               >
-                Sign In
+                Join Now
               </button>
             )}
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                onJoinNow();
-              }}
-              className="py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600"
-            >
-              Join Now
-            </button>
           </div>
         </div>
       )}
