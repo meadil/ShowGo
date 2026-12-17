@@ -7,6 +7,7 @@ interface CreateEventModalProps {
   onClose: () => void;
   onCreated: (event: ShowEvent) => void;
   userId: string;
+  organizerName: string;
 }
 
 const IMAGE_BUCKET = 'event-images';
@@ -22,7 +23,7 @@ const inputClassName =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-purple-400/60 focus:ring-2 focus:ring-purple-500/20';
 const labelClassName = 'mb-2 block text-sm font-medium text-zinc-200';
 
-export default function CreateEventModal({ onClose, onCreated, userId }: CreateEventModalProps) {
+export default function CreateEventModal({ onClose, onCreated, userId, organizerName }: CreateEventModalProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -72,7 +73,6 @@ export default function CreateEventModal({ onClose, onCreated, userId }: CreateE
     const date = String(formData.get('date') ?? '');
     const time = String(formData.get('time') ?? '');
     const location = String(formData.get('location') ?? '').trim();
-    const organizer = String(formData.get('organizer') ?? '').trim();
     const category = String(formData.get('category') ?? '');
     const description = String(formData.get('description') ?? '').trim();
 
@@ -109,7 +109,7 @@ export default function CreateEventModal({ onClose, onCreated, userId }: CreateE
           date,
           time,
           location,
-          organizer,
+          organizer: organizerName,
           description: description || null,
           category,
           image: imageUrl,
@@ -211,8 +211,8 @@ export default function CreateEventModal({ onClose, onCreated, userId }: CreateE
               <input id="event-location" name="location" required maxLength={160} className={inputClassName} placeholder="City, state, or venue address" />
             </div>
             <div>
-              <label htmlFor="event-organizer" className={labelClassName}>Organizer *</label>
-              <input id="event-organizer" name="organizer" required maxLength={120} className={inputClassName} placeholder="Organizer or host name" />
+              <label htmlFor="event-organizer" className={labelClassName}>Organizer</label>
+              <input id="event-organizer" value={organizerName} readOnly className={`${inputClassName} cursor-not-allowed opacity-75`} />
             </div>
           </div>
 

@@ -381,6 +381,7 @@ export default function App() {
       {createEventOpen && (
         <CreateEventModal
           userId={authUser!.id}
+          organizerName={userName ?? 'ShowGo member'}
           onClose={() => setCreateEventOpen(false)}
           onCreated={(event) => {
             setActiveCategory('All');
