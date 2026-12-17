@@ -1,13 +1,17 @@
-import { useEffect } from 'react';
-import { Calendar, Clock, MapPin, Music2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Calendar, Clock, MapPin, Music2, Pencil, Trash2, X } from 'lucide-react';
 import type { ShowEvent } from '@/types';
 
 interface EventDetailsModalProps {
   event: ShowEvent | null;
   onClose: () => void;
+  onEdit: (event: ShowEvent) => void;
+  onDelete: () => Promise<void>;
 }
 
-export default function EventDetailsModal({ event, onClose }: EventDetailsModalProps) {
+export default function EventDetailsModal({ event, onClose, onEdit, onDelete }: EventDetailsModalProps) {
+  const [isDeleting, setIsDeleting] = useState(false);
+
   useEffect(() => {
     if (!event) return;
     const onKey = (e: KeyboardEvent) => {
@@ -22,6 +26,15 @@ export default function EventDetailsModal({ event, onClose }: EventDetailsModalP
   }, [event, onClose]);
 
   if (!event) return null;
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await onDelete();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <div
@@ -96,13 +109,35 @@ export default function EventDetailsModal({ event, onClose }: EventDetailsModalP
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="btn-glow w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
-          >
-            <Music2 className="w-4 h-4" />
-            <span>Close</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => void handleDelete()}
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:border-rose-400/50 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => onEdit(event)}
+                className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-purple-500/15 px-4 py-2.5 text-sm font-semibold text-purple-100 transition hover:border-purple-300/60 hover:bg-purple-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </button>
+            </div>
+            <button
+              onClick={onClose}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.1] hover:text-white"
+            >
+              <Music2 className="h-4 w-4" />
+              <span>Close</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

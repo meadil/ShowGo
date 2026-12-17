@@ -5,6 +5,7 @@ import Hero from '@/components/Hero';
 import EventCard from '@/components/EventCard';
 import EventDetailsModal from '@/components/EventDetailsModal';
 import CreateEventModal from '@/components/CreateEventModal';
+import EditEventModal from '@/components/EditEventModal';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
@@ -16,6 +17,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [toast, setToast] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<ShowEvent | null>(null);
+  const [editingEvent, setEditingEvent] = useState<ShowEvent | null>(null);
   const [createEventOpen, setCreateEventOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -24,6 +26,34 @@ export default function App() {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3000);
   }, []);
+
+  const deleteSelectedEvent = async () => {
+    if (!selectedEvent) return;
+    const eventToDelete = selectedEvent;
+    const confirmed = window.confirm(`Delete “${eventToDelete.title}”? This cannot be undone.`);
+    if (!confirmed) return;
+    if (!supabase) {
+      showToast('Event deletion is unavailable because the database is not configured.');
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('events')
+        .delete()
+        .eq('id', eventToDelete.id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error('No event row was deleted. Check the database permissions.');
+
+      setEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventToDelete.id));
+      setSelectedEvent(null);
+      showToast('Event deleted');
+    } catch (error) {
+      showToast(error instanceof Error ? `Could not delete event: ${error.message}` : 'Could not delete event.');
+    }
+  };
 
   useEffect(() => {
     if (!supabase) {
@@ -204,7 +234,29 @@ export default function App() {
       <EventDetailsModal
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
+        onEdit={(event) => {
+          setSelectedEvent(null);
+          setEditingEvent(event);
+        }}
+        onDelete={deleteSelectedEvent}
       />
+
+      {editingEvent && (
+        <EditEventModal
+          event={editingEvent}
+          onClose={() => setEditingEvent(null)}
+          onUpdated={(updatedEvent) => {
+            setEvents((currentEvents) =>
+              currentEvents
+                .map((event) => event.id === updatedEvent.id ? updatedEvent : event)
+                .sort((a, b) => a.date.localeCompare(b.date))
+            );
+            setActiveCategory('All');
+            setEditingEvent(null);
+            showToast('Event updated');
+          }}
+        />
+      )}
 
       {createEventOpen && (
         <CreateEventModal
