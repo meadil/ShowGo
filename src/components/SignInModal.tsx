@@ -1,17 +1,16 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowRight, AudioWaveform, X } from 'lucide-react';
 
 interface SignInModalProps {
   onClose: () => void;
+  onJoin: () => void;
 }
 
 const inputClassName =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-purple-400/60 focus:ring-2 focus:ring-purple-500/20';
 const labelClassName = 'mb-2 block text-sm font-medium text-zinc-200';
 
-export default function SignInModal({ onClose }: SignInModalProps) {
-  const [previewSubmitted, setPreviewSubmitted] = useState(false);
-
+export default function SignInModal({ onClose, onJoin }: SignInModalProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -23,11 +22,6 @@ export default function SignInModal({ onClose }: SignInModalProps) {
       document.body.style.overflow = '';
     };
   }, [onClose]);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setPreviewSubmitted(true);
-  };
 
   return (
     <div
@@ -60,7 +54,7 @@ export default function SignInModal({ onClose }: SignInModalProps) {
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-6">
+        <form onSubmit={(event) => event.preventDefault()} className="space-y-5 px-6 py-6">
           <div>
             <label htmlFor="signin-email" className={labelClassName}>Email</label>
             <input
@@ -87,14 +81,6 @@ export default function SignInModal({ onClose }: SignInModalProps) {
             />
           </div>
 
-          <p className="text-xs text-zinc-500">Sign-in is a UI preview. Authentication isn’t connected yet.</p>
-
-          {previewSubmitted && (
-            <div role="status" className="rounded-xl border border-purple-400/25 bg-purple-500/10 px-4 py-3 text-sm text-purple-100">
-              Sign-in isn’t connected yet. Your details weren’t sent or saved.
-            </div>
-          )}
-
           <button
             type="submit"
             className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 px-5 py-3.5 text-sm font-semibold text-white shadow-neon-sm transition-all hover:from-purple-500 hover:to-violet-500 hover:shadow-neon-md"
@@ -102,6 +88,12 @@ export default function SignInModal({ onClose }: SignInModalProps) {
             Sign In
             <ArrowRight className="h-4 w-4" />
           </button>
+          <p className="text-center text-sm text-zinc-400">
+            Or create your account{' '}
+            <button type="button" onClick={onJoin} className="font-semibold text-blue-400 transition hover:text-blue-300">
+              Join
+            </button>
+          </p>
         </form>
       </section>
     </div>

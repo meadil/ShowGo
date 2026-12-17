@@ -281,10 +281,24 @@ export default function App() {
       )}
 
       {joinSignupOpen && (
-        <JoinSignupModal onClose={() => setJoinSignupOpen(false)} />
+        <JoinSignupModal
+          onClose={() => setJoinSignupOpen(false)}
+          onSignIn={() => {
+            setJoinSignupOpen(false);
+            setSignInOpen(true);
+          }}
+        />
       )}
 
-      {signInOpen && <SignInModal onClose={() => setSignInOpen(false)} />}
+      {signInOpen && (
+        <SignInModal
+          onClose={() => setSignInOpen(false)}
+          onJoin={() => {
+            setSignInOpen(false);
+            setJoinSignupOpen(true);
+          }}
+        />
+      )}
 
       {/* Toast notification */}
       {toast && (
