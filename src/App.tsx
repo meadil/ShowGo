@@ -10,6 +10,7 @@ import JoinSignupModal from '@/components/JoinSignupModal';
 import SignInModal from '@/components/SignInModal';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
 import type { ShowEvent } from '@/types';
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
   const [createEventOpen, setCreateEventOpen] = useState(false);
   const [joinSignupOpen, setJoinSignupOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((message: string) => {
@@ -30,6 +32,38 @@ export default function App() {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3000);
   }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    let isMounted = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (isMounted) setAuthUser(data.session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user ?? null);
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const signOut = async () => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      showToast(`Could not sign out: ${error.message}`);
+      return;
+    }
+    showToast('Signed out');
+  };
+
+  const userName = authUser
+    ? String(authUser.user_metadata?.full_name ?? authUser.user_metadata?.name ?? authUser.email?.split('@')[0] ?? 'Account')
+    : null;
 
   const deleteSelectedEvent = async () => {
     if (!selectedEvent) return;
@@ -117,6 +151,8 @@ export default function App() {
         onCreateEvent={() => setCreateEventOpen(true)}
         onJoinNow={() => setJoinSignupOpen(true)}
         onSignIn={() => setSignInOpen(true)}
+        userName={userName}
+        onSignOut={() => void signOut()}
       />
 
       <Hero onJoinNow={() => setJoinSignupOpen(true)} />
@@ -283,6 +319,10 @@ export default function App() {
       {joinSignupOpen && (
         <JoinSignupModal
           onClose={() => setJoinSignupOpen(false)}
+          onAuthenticated={() => {
+            setJoinSignupOpen(false);
+            showToast('Account created and signed in');
+          }}
           onSignIn={() => {
             setJoinSignupOpen(false);
             setSignInOpen(true);
@@ -293,6 +333,10 @@ export default function App() {
       {signInOpen && (
         <SignInModal
           onClose={() => setSignInOpen(false)}
+          onAuthenticated={() => {
+            setSignInOpen(false);
+            showToast('Signed in');
+          }}
           onJoin={() => {
             setSignInOpen(false);
             setJoinSignupOpen(true);

@@ -5,9 +5,11 @@ interface NavbarProps {
   onCreateEvent: () => void;
   onJoinNow: () => void;
   onSignIn: () => void;
+  userName: string | null;
+  onSignOut: () => void;
 }
 
-export default function Navbar({ onCreateEvent, onJoinNow, onSignIn }: NavbarProps) {
+export default function Navbar({ onCreateEvent, onJoinNow, onSignIn, userName, onSignOut }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -40,12 +42,26 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn }: NavbarPro
             <CalendarPlus className="w-4 h-4" />
             Create Event
           </button>
-          <button
-            onClick={onSignIn}
-            className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
-          >
-            Sign In
-          </button>
+          {userName ? (
+            <>
+              <span className="max-w-32 truncate px-2 text-sm text-zinc-300" title={userName}>
+                {userName}
+              </span>
+              <button
+                onClick={onSignOut}
+                className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={onSignIn}
+              className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors"
+            >
+              Sign In
+            </button>
+          )}
           <button
             onClick={onJoinNow}
             className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
@@ -86,15 +102,27 @@ export default function Navbar({ onCreateEvent, onJoinNow, onSignIn }: NavbarPro
           </button>
           <div className="h-px bg-white/10 my-2" />
           <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                onSignIn();
-              }}
-              className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
-            >
-              Sign In
-            </button>
+            {userName ? (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onSignOut();
+                }}
+                className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
+              >
+                Sign Out
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onSignIn();
+                }}
+                className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10"
+              >
+                Sign In
+              </button>
+            )}
             <button
               onClick={() => {
                 setMenuOpen(false);
