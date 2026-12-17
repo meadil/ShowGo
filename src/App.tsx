@@ -5,7 +5,7 @@ import Hero from '@/components/Hero';
 import EventCard from '@/components/EventCard';
 import EventDetailsModal from '@/components/EventDetailsModal';
 import Footer from '@/components/Footer';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
 
 const FILTERS = ['All', 'Electronic', 'Indie', 'Hip-Hop', 'Rock', 'Jazz', 'Live DJ'];
@@ -26,20 +26,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .order('sort_order', { ascending: true });
-      if (cancelled) return;
-      if (error) {
-        setLoadError('We couldn\'t load events right now. Please try again later.');
+      try {
+        const { data, error } = await supabase
+          .from('events')
+          .select('*')
+          .order('sort_order', { ascending: true });
+        if (cancelled) return;
+        if (error) {
+          setLoadError('We couldn\'t load events right now. Please try again later.');
+          setLoading(false);
+          return;
+        }
+        setEvents(data ?? []);
         setLoading(false);
-        return;
+      } catch {
+        if (cancelled) return;
+        setLoadError('We couldn\'t connect to events right now. Please try again later.');
+        setLoading(false);
       }
-      setEvents(data ?? []);
-      setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -119,6 +130,18 @@ export default function App() {
           </div>
         )}
 
+        {/* Optional database setup state */}
+        {!loading && !isSupabaseConfigured && (
+          <div className="text-center py-20 glass-card rounded-3xl">
+            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3" />
+            <h3 className="font-display font-semibold text-lg text-white">ShowGo is ready</h3>
+            <p className="text-sm text-zinc-400 mt-1 max-w-md mx-auto">
+              Events aren’t connected yet. The site is working, and event listings will appear here
+              after the database is set up.
+            </p>
+          </div>
+        )}
+
         {/* Error state */}
         {!loading && loadError && (
           <div className="text-center py-20 glass-card rounded-3xl">
@@ -135,19 +158,25 @@ export default function App() {
         )}
 
         {/* Empty state */}
-        {!loading && !loadError && filtered.length === 0 && (
+        {!loading && isSupabaseConfigured && !loadError && filtered.length === 0 && (
           <div className="text-center py-20 glass-card rounded-3xl">
-            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3 animate-spin" />
+            <Disc3 className="w-10 h-10 text-purple-400 mx-auto mb-3" />
             <h3 className="font-display font-semibold text-lg text-white">
-              No events match your filter
+              {events.length === 0 ? 'No events published yet' : 'No events match your filter'}
             </h3>
-            <p className="text-sm text-zinc-400 mt-1 mb-5">Try switching categories.</p>
-            <button
-              onClick={() => setActiveCategory('All')}
-              className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
-            >
-              Show All Events
-            </button>
+            {events.length === 0 ? (
+              <p className="text-sm text-zinc-400 mt-1">New events will show up here when they’re added.</p>
+            ) : (
+              <>
+                <p className="text-sm text-zinc-400 mt-1 mb-5">Try switching categories.</p>
+                <button
+                  onClick={() => setActiveCategory('All')}
+                  className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
+                >
+                  Show All Events
+                </button>
+              </>
+            )}
           </div>
         )}
 
