@@ -1,5 +1,5 @@
-import { type FormEvent, useEffect, useState } from 'react';
-import { CalendarPlus, X } from 'lucide-react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { CalendarPlus, ImagePlus, X } from 'lucide-react';
 
 interface CreateEventModalProps {
   onClose: () => void;
@@ -11,6 +11,21 @@ const labelClassName = 'mb-2 block text-sm font-medium text-zinc-200';
 
 export default function CreateEventModal({ onClose }: CreateEventModalProps) {
   const [previewSubmitted, setPreviewSubmitted] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -27,6 +42,32 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPreviewSubmitted(true);
+  };
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    setPreviewSubmitted(false);
+    setImageError(null);
+
+    if (file && !file.type.startsWith('image/')) {
+      setImageFile(null);
+      setImageError('Choose an image file.');
+      return;
+    }
+    if (file && file.size > 5 * 1024 * 1024) {
+      setImageFile(null);
+      setImageError('Choose an image smaller than 5 MB.');
+      return;
+    }
+
+    setImageFile(file);
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImageError(null);
+    setPreviewSubmitted(false);
+    if (imageInputRef.current) imageInputRef.current.value = '';
   };
 
   return (
@@ -109,8 +150,33 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
           </div>
 
           <div>
-            <label htmlFor="event-image" className={labelClassName}>Image URL <span className="font-normal text-zinc-500">(optional)</span></label>
-            <input id="event-image" name="image" type="url" className={inputClassName} placeholder="https://example.com/event-image.jpg" />
+            <label htmlFor="event-image" className={labelClassName}>Event image <span className="font-normal text-zinc-500">(optional)</span></label>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] px-5 py-7 text-center transition hover:border-purple-400/50 hover:bg-purple-500/[0.04]">
+              <ImagePlus className="mb-2 h-6 w-6 text-purple-300" />
+              <span className="text-sm font-medium text-zinc-200">Choose an image file</span>
+              <span className="mt-1 text-xs text-zinc-500">PNG, JPG, GIF, or WebP · up to 5 MB</span>
+              <input
+                ref={imageInputRef}
+                id="event-image"
+                name="image"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="sr-only"
+              />
+            </label>
+            {imageError && <p role="alert" className="mt-2 text-sm text-rose-300">{imageError}</p>}
+            {imagePreview && imageFile && (
+              <div className="mt-3 overflow-hidden rounded-2xl border border-white/10">
+                <img src={imagePreview} alt={`Preview of ${imageFile.name}`} className="max-h-56 w-full object-cover" />
+                <div className="flex items-center justify-between gap-3 bg-white/[0.04] px-4 py-3">
+                  <span className="truncate text-xs text-zinc-300">{imageFile.name}</span>
+                  <button type="button" onClick={removeImage} className="shrink-0 text-xs font-medium text-purple-300 hover:text-white">
+                    Remove image
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <p className="text-xs text-zinc-500">UI preview only. Creating an event is not connected to the database yet.</p>
