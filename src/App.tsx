@@ -6,6 +6,7 @@ import EventCard from '@/components/EventCard';
 import EventDetailsModal from '@/components/EventDetailsModal';
 import CreateEventModal from '@/components/CreateEventModal';
 import EditEventModal from '@/components/EditEventModal';
+import JoinSignupModal from '@/components/JoinSignupModal';
 import Footer from '@/components/Footer';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ShowEvent } from '@/types';
@@ -19,6 +20,7 @@ export default function App() {
   const [selectedEvent, setSelectedEvent] = useState<ShowEvent | null>(null);
   const [editingEvent, setEditingEvent] = useState<ShowEvent | null>(null);
   const [createEventOpen, setCreateEventOpen] = useState(false);
+  const [joinSignupOpen, setJoinSignupOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((message: string) => {
@@ -109,9 +111,12 @@ export default function App() {
         <div className="absolute bottom-[10%] -right-[10%] w-[500px] h-[500px] rounded-full bg-fuchsia-700/10 blur-[140px]" />
       </div>
 
-      <Navbar onCreateEvent={() => setCreateEventOpen(true)} />
+      <Navbar
+        onCreateEvent={() => setCreateEventOpen(true)}
+        onJoinNow={() => setJoinSignupOpen(true)}
+      />
 
-      <Hero />
+      <Hero onJoinNow={() => setJoinSignupOpen(true)} />
 
       {/* Event Listings */}
       <main id="events" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-28">
@@ -270,6 +275,10 @@ export default function App() {
             showToast('Event created successfully');
           }}
         />
+      )}
+
+      {joinSignupOpen && (
+        <JoinSignupModal onClose={() => setJoinSignupOpen(false)} />
       )}
 
       {/* Toast notification */}

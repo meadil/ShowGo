@@ -88,7 +88,11 @@ function SoundWaveCanvas() {
   );
 }
 
-export default function Hero() {
+interface HeroProps {
+  onJoinNow: () => void;
+}
+
+export default function Hero({ onJoinNow }: HeroProps) {
   return (
     <section className="relative min-h-[88vh] flex items-center justify-center pt-28 pb-16 overflow-hidden">
       <SoundWaveCanvas />
@@ -113,13 +117,14 @@ export default function Hero() {
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href="#events"
+          <button
+            type="button"
+            onClick={onJoinNow}
             className="btn-glow w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl text-base font-semibold text-white bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 shadow-neon-md hover:shadow-neon-lg transition-all hover:scale-[1.02] active:scale-[0.99]"
           >
             <span>Join the movement</span>
             <ArrowRight className="w-4 h-4" />
-          </a>
+          </button>
           <a
             href="#events"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl text-base font-medium text-zinc-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 backdrop-blur-md transition-all"

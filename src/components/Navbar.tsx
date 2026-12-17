@@ -3,9 +3,10 @@ import { Menu, X, AudioWaveform, CalendarPlus } from 'lucide-react';
 
 interface NavbarProps {
   onCreateEvent: () => void;
+  onJoinNow: () => void;
 }
 
-export default function Navbar({ onCreateEvent }: NavbarProps) {
+export default function Navbar({ onCreateEvent, onJoinNow }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -41,8 +42,11 @@ export default function Navbar({ onCreateEvent }: NavbarProps) {
           <button className="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition-colors">
             Sign In
           </button>
-          <button className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all">
-            Get App
+          <button
+            onClick={onJoinNow}
+            className="btn-glow px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-neon-sm hover:shadow-neon-md transition-all"
+          >
+            Join Now
           </button>
         </div>
 
@@ -81,8 +85,14 @@ export default function Navbar({ onCreateEvent }: NavbarProps) {
             <button className="py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 border border-white/10">
               Sign In
             </button>
-            <button className="py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600">
-              Get App
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                onJoinNow();
+              }}
+              className="py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-600"
+            >
+              Join Now
             </button>
           </div>
         </div>
