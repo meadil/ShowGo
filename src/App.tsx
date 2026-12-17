@@ -207,7 +207,17 @@ export default function App() {
       />
 
       {createEventOpen && (
-        <CreateEventModal onClose={() => setCreateEventOpen(false)} />
+        <CreateEventModal
+          onClose={() => setCreateEventOpen(false)}
+          onCreated={(event) => {
+            setActiveCategory('All');
+            setEvents((currentEvents) =>
+              [...currentEvents, event].sort((a, b) => a.date.localeCompare(b.date))
+            );
+            setCreateEventOpen(false);
+            showToast('Event created successfully');
+          }}
+        />
       )}
 
       {/* Toast notification */}

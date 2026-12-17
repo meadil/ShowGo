@@ -1,19 +1,32 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { CalendarPlus, ImagePlus, X } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import type { ShowEvent } from '@/types';
 
 interface CreateEventModalProps {
   onClose: () => void;
+  onCreated: (event: ShowEvent) => void;
 }
+
+const IMAGE_BUCKET = 'event-images';
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+};
 
 const inputClassName =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-purple-400/60 focus:ring-2 focus:ring-purple-500/20';
 const labelClassName = 'mb-2 block text-sm font-medium text-zinc-200';
 
-export default function CreateEventModal({ onClose }: CreateEventModalProps) {
-  const [previewSubmitted, setPreviewSubmitted] = useState(false);
+export default function CreateEventModal({ onClose, onCreated }: CreateEventModalProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -39,22 +52,93 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
     };
   }, [onClose]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setPreviewSubmitted(true);
+    setSubmitError(null);
+
+    if (imageError) {
+      setSubmitError(imageError);
+      return;
+    }
+
+    if (!supabase) {
+      setSubmitError('Event creation is unavailable because the database is not configured.');
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const title = String(formData.get('title') ?? '').trim();
+    const date = String(formData.get('date') ?? '');
+    const time = String(formData.get('time') ?? '');
+    const location = String(formData.get('location') ?? '').trim();
+    const organizer = String(formData.get('organizer') ?? '').trim();
+    const category = String(formData.get('category') ?? '');
+    const description = String(formData.get('description') ?? '').trim();
+
+    setIsSubmitting(true);
+    try {
+      let imageUrl: string | null = null;
+
+      if (imageFile) {
+        const extension = IMAGE_EXTENSIONS[imageFile.type];
+        if (!extension) {
+          throw new Error('Choose a JPG, PNG, GIF, or WebP image.');
+        }
+        if (imageFile.size > MAX_IMAGE_SIZE) {
+          throw new Error('Choose an image smaller than 5 MB.');
+        }
+
+        const filePath = `${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from(IMAGE_BUCKET)
+          .upload(filePath, imageFile, {
+            cacheControl: '3600',
+            contentType: imageFile.type,
+            upsert: false,
+          });
+        if (uploadError) throw new Error(`Image upload failed: ${uploadError.message}`);
+
+        imageUrl = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(filePath).data.publicUrl;
+      }
+
+      const { data, error } = await supabase
+        .from('events')
+        .insert({
+          title,
+          date,
+          time,
+          location,
+          organizer,
+          description: description || null,
+          category,
+          image: imageUrl,
+        })
+        .select()
+        .single();
+
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error('The database did not return the created event.');
+
+      onCreated(data as ShowEvent);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'Could not create the event. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
-    setPreviewSubmitted(false);
     setImageError(null);
 
-    if (file && !file.type.startsWith('image/')) {
+    if (file && !IMAGE_EXTENSIONS[file.type]) {
       setImageFile(null);
-      setImageError('Choose an image file.');
+      setImageError('Choose a JPG, PNG, GIF, or WebP image.');
       return;
     }
-    if (file && file.size > 5 * 1024 * 1024) {
+    if (file && file.size > MAX_IMAGE_SIZE) {
       setImageFile(null);
       setImageError('Choose an image smaller than 5 MB.');
       return;
@@ -66,7 +150,7 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
   const removeImage = () => {
     setImageFile(null);
     setImageError(null);
-    setPreviewSubmitted(false);
+    setSubmitError(null);
     if (imageInputRef.current) imageInputRef.current.value = '';
   };
 
@@ -160,7 +244,7 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
                 id="event-image"
                 name="image"
                 type="file"
-                accept="image/*"
+                accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
                 onChange={handleImageChange}
                 className="sr-only"
               />
@@ -179,20 +263,21 @@ export default function CreateEventModal({ onClose }: CreateEventModalProps) {
             )}
           </div>
 
-          <p className="text-xs text-zinc-500">UI preview only. Creating an event is not connected to the database yet.</p>
+          <p className="text-xs text-zinc-500">Submitted events are published immediately. Only upload images you have permission to use.</p>
 
-          {previewSubmitted && (
-            <div role="status" className="rounded-xl border border-purple-400/25 bg-purple-500/10 px-4 py-3 text-sm text-purple-100">
-              The form looks good, but this event hasn’t been saved. Event submissions will be enabled later.
+          {submitError && (
+            <div role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+              {submitError}
             </div>
           )}
 
           <button
             type="submit"
+            disabled={isSubmitting}
             className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 px-5 py-3.5 text-sm font-semibold text-white shadow-neon-sm transition-all hover:from-purple-500 hover:to-violet-500 hover:shadow-neon-md"
           >
             <CalendarPlus className="h-4 w-4" />
-            Create Event
+            {isSubmitting ? 'Creating event…' : 'Create Event'}
           </button>
         </form>
       </section>
